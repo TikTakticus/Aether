@@ -202,11 +202,15 @@ function inspectGeneratedZips(findings) {
     'const ledger = createInitialLedgerState();',
     "const mv3 = buildUncompressedZip(buildMv3ExtensionPackageEntries({ whitelists: ledger.whitelists, dynamicRules: ledger.dynamicRules, targetBrowser: 'chromium' }));",
     "const ffZip = buildUncompressedZip(buildMv3ExtensionPackageEntries({ whitelists: ledger.whitelists, dynamicRules: ledger.dynamicRules, targetBrowser: 'firefox' }));",
-    "const pySource = fs.readFileSync('./build_aether_exe.py', 'utf8');",
-    "const batSource = fs.readFileSync('./BUILD_AETHER_EXE.bat', 'utf8');",
-    "const htmlSource = fs.existsSync('./aether_hygiene_engine.html') ? fs.readFileSync('./aether_hygiene_engine.html', 'utf8') : fs.readFileSync('./index.html', 'utf8');",
-    "const exeZip = buildDesktopExeBuilderZip({ config: { mode: 'webview', exeName: 'AETHER-Hygiene-Engine', autoInstallDeps: true }, builderScriptSource: pySource, oneClickBatSource: batSource, standaloneHtmlContent: htmlSource });",
-    'console.log(JSON.stringify({ mv3B64: Buffer.from(mv3).toString("base64"), ffB64: Buffer.from(ffZip).toString("base64"), exeZipB64: Buffer.from(exeZip).toString("base64") }));',
+    "let exeZipB64 = null;",
+    "if (fs.existsSync('./build_aether_exe.py') && fs.existsSync('./BUILD_AETHER_EXE.bat')) {",
+    "  const pySource = fs.readFileSync('./build_aether_exe.py', 'utf8');",
+    "  const batSource = fs.readFileSync('./BUILD_AETHER_EXE.bat', 'utf8');",
+    "  const htmlSource = fs.existsSync('./aether_hygiene_engine.html') ? fs.readFileSync('./aether_hygiene_engine.html', 'utf8') : fs.readFileSync('./index.html', 'utf8');",
+    "  const exeZip = buildDesktopExeBuilderZip({ config: { mode: 'webview', exeName: 'AETHER-Hygiene-Engine', autoInstallDeps: true }, builderScriptSource: pySource, oneClickBatSource: batSource, standaloneHtmlContent: htmlSource });",
+    '  exeZipB64 = Buffer.from(exeZip).toString("base64");',
+    '}',
+    'console.log(JSON.stringify({ mv3B64: Buffer.from(mv3).toString("base64"), ffB64: Buffer.from(ffZip).toString("base64"), exeZipB64 }));',
   ].join('\n');
 
   const rawOut = execFileSync(process.execPath, [tsxCliPath, '-e', inlineScript], {
@@ -217,11 +221,12 @@ function inspectGeneratedZips(findings) {
   const parsed = JSON.parse(rawOut.trim().split('\n').pop());
   const mv3Buf = Buffer.from(parsed.mv3B64, 'base64');
   const ffBuf = Buffer.from(parsed.ffB64, 'base64');
-  const exeBuf = Buffer.from(parsed.exeZipB64, 'base64');
 
   const mv3Count = decodeZipTextEntries(mv3Buf, 'aether-mv3-extension.zip', findings);
   const ffCount = decodeZipTextEntries(ffBuf, 'aether-firefox-extension.zip', findings);
-  const exeCount = decodeZipTextEntries(exeBuf, 'aether-exe-builder.zip', findings);
+  const exeCount = parsed.exeZipB64
+    ? decodeZipTextEntries(Buffer.from(parsed.exeZipB64, 'base64'), 'aether-exe-builder.zip', findings)
+    : 0;
   return { mv3Count, ffCount, exeCount };
 }
 

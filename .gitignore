@@ -1,15 +1,27 @@
-node_modules/
-.venv_build/
-build/
-dist/
-dist_exe/
-coverage/
-.aistudio/
-public/assets/aistudio/
-packaging/msix/staging/
-*.spec
-*.log
-.env*
+# 1. STANDARD: NICHTS darf ohne explizite Freigabe zu GitHub hochgehen
+*
+
+# 2. FREIGABE: Nur der minimal lauffaehige, saubere oeffentliche Kern
+!.gitignore
 !.env.example
-.DS_Store
-Thumbs.db
+!README.md
+!LICENSE
+!PRIVACY.md
+!THIRD_PARTY_LICENSES.md
+!index.html
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+
+# Minimal notwendige Build- & Zero-Trace-Verifikationsskripte
+!scripts/
+!scripts/build_singlefile.mjs
+!scripts/sanitize_and_verify_release.mjs
+
+# Vollstaendiger, lauffaehiger TypeScript/React-Quellkern
+!src/
+!src/**/
+!src/**/*.ts
+!src/**/*.tsx
+!src/**/*.css

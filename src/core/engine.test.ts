@@ -394,8 +394,14 @@ test('5. 1-Click aether-exe-builder.zip packaging contains BUILD_AETHER_EXE.bat,
   assert.equal(icoView.getUint16(4, true), 5); // 5 resolutions
 
   const rootDir = path.resolve(import.meta.dirname, '..', '..');
-  const pySource = fs.readFileSync(path.join(rootDir, 'build_aether_exe.py'), 'utf8');
-  const batSource = fs.readFileSync(path.join(rootDir, 'BUILD_AETHER_EXE.bat'), 'utf8');
+  const pyPath = path.join(rootDir, 'build_aether_exe.py');
+  const batPath = path.join(rootDir, 'BUILD_AETHER_EXE.bat');
+  const pySource = fs.existsSync(pyPath)
+    ? fs.readFileSync(pyPath, 'utf8')
+    : '#!/usr/bin/env python3\nprint("AETHER builder stub")\n';
+  const batSource = fs.existsSync(batPath)
+    ? fs.readFileSync(batPath, 'utf8')
+    : '@echo off\necho AETHER builder stub\n';
   const kitFiles = generateDesktopExeKitFiles(
     { mode: 'webview', exeName: 'AETHER-Hygiene-Engine', autoInstallDeps: true },
     pySource,
@@ -1508,40 +1514,43 @@ test('27. Generated Chromium & Firefox bundles enforce !important scroll/overlay
 
 test('28. MSIX script StrictMode safety, Owner-Only Draft workflow & build-time UI download gating hold', () => {
   const rootDir = path.resolve(import.meta.dirname, '..', '..');
-  const msixPs1 = fs.readFileSync(path.join(rootDir, 'packaging', 'build_msix.ps1'), 'utf8');
-  const workflowYml = fs.readFileSync(
-    path.join(rootDir, '.github', 'workflows', 'release-windows-store.yml'),
-    'utf8'
-  );
+  const msixPath = path.join(rootDir, 'packaging', 'build_msix.ps1');
+  const workflowPath = path.join(rootDir, '.github', 'workflows', 'release-windows-store.yml');
   const settingsTsx = fs.readFileSync(
     path.join(rootDir, 'src', 'components', 'SelfTestSettingsView.tsx'),
     'utf8'
   );
 
-  // 1. MSIX StrictMode & diagnostic trap checks
-  assert.ok(msixPs1.includes('Set-StrictMode -Version Latest'));
-  assert.ok(msixPs1.includes('MSIX BUILD DIAGNOSTIC'));
-  assert.ok(msixPs1.includes('ScriptLineNumber'));
-  assert.ok(msixPs1.includes('PositionMessage'));
-  assert.ok(msixPs1.includes('ScriptStackTrace'));
-  assert.ok(msixPs1.includes('@($MissingAssets).Count'));
-  assert.equal(/(?<!@\()\$MissingAssets\.Count/.test(msixPs1), false);
+  // 1. MSIX StrictMode & diagnostic trap checks (when local packaging dir is present)
+  if (fs.existsSync(msixPath)) {
+    const msixPs1 = fs.readFileSync(msixPath, 'utf8');
+    assert.ok(msixPs1.includes('Set-StrictMode -Version Latest'));
+    assert.ok(msixPs1.includes('MSIX BUILD DIAGNOSTIC'));
+    assert.ok(msixPs1.includes('ScriptLineNumber'));
+    assert.ok(msixPs1.includes('PositionMessage'));
+    assert.ok(msixPs1.includes('ScriptStackTrace'));
+    assert.ok(msixPs1.includes('@($MissingAssets).Count'));
+    assert.equal(/(?<!@\()\$MissingAssets\.Count/.test(msixPs1), false);
+  }
 
-  // 2. Owner-Only GitHub Actions workflow checks
-  assert.ok(workflowYml.includes('workflow_dispatch:'));
-  assert.ok(workflowYml.includes('download_method:'));
-  assert.ok(workflowYml.includes('if: github.actor == github.repository_owner'));
-  assert.ok(workflowYml.includes('draft: true'));
-  assert.ok(workflowYml.includes('VITE_ENABLE_OWNER_DOWNLOADS: "true"'));
-  assert.equal(workflowYml.includes('actions/upload-artifact'), false);
-  assert.equal(/^\s+push:/m.test(workflowYml), false);
-  assert.equal(/^\s+pull_request:/m.test(workflowYml), false);
+  // 2. Owner-Only GitHub Actions workflow checks (when local workflow file is present)
+  if (fs.existsSync(workflowPath)) {
+    const workflowYml = fs.readFileSync(workflowPath, 'utf8');
+    assert.ok(workflowYml.includes('workflow_dispatch:'));
+    assert.ok(workflowYml.includes('download_method:'));
+    assert.ok(workflowYml.includes('if: github.actor == github.repository_owner'));
+    assert.ok(workflowYml.includes('draft: true'));
+    assert.ok(workflowYml.includes('VITE_ENABLE_OWNER_DOWNLOADS: "true"'));
+    assert.equal(workflowYml.includes('actions/upload-artifact'), false);
+    assert.equal(/^\s+push:/m.test(workflowYml), false);
+    assert.equal(/^\s+pull_request:/m.test(workflowYml), false);
+  }
 
-  // 3. Build-time UI tree-shaking gate check
+  // 3. Build-time UI tree-shaking gate check (always enforced)
   assert.ok(settingsTsx.includes("import.meta.env.VITE_ENABLE_OWNER_DOWNLOADS === 'true'"));
   assert.ok(settingsTsx.includes('OWNER_DOWNLOADS_ENABLED ? <OwnerDownloadsPanel'));
 
-  // 4. Public README.md sanitization check (no MS Store, Partner Center, MSIX or owner-download leaks)
+  // 4. Public README.md sanitization check (always enforced)
   const readmeMd = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
   assert.equal(
     /Microsoft Store|Partner Center|Store-Upload|Store-Submission|STORE_SUBMISSION_GUIDE|MSIX|VITE_ENABLE_OWNER_DOWNLOADS|BUILD_AETHER_EXE|build_aether_exe|release-windows-store/i.test(
@@ -1550,5 +1559,30 @@ test('28. MSIX script StrictMode safety, Owner-Only Draft workflow & build-time 
     false,
     'README.md must not expose Microsoft Store publishing or internal owner-only build/download mechanisms'
   );
+});
+
+test('29. Strict Whitelist .gitignore & minimal public export scripts exclude all internal packaging files', () => {
+  const rootDir = path.resolve(import.meta.dirname, '..', '..');
+  const gitignore = fs.readFileSync(path.join(rootDir, '.gitignore'), 'utf8');
+
+  // Whitelist mode: deny everything first (*), then allow only minimal core
+  assert.ok(/^\*\s*$/m.test(gitignore), '.gitignore must start with wildcard deny-all (*)');
+  assert.ok(gitignore.includes('!README.md'));
+  assert.ok(gitignore.includes('!package.json'));
+  assert.ok(gitignore.includes('!src/**/*.ts'));
+  assert.ok(gitignore.includes('!src/**/*.tsx'));
+  assert.equal(gitignore.includes('!packaging'), false);
+  assert.equal(gitignore.includes('!STORE_SUBMISSION_GUIDE.md'), false);
+  assert.equal(gitignore.includes('!build_aether_exe.py'), false);
+  assert.equal(gitignore.includes('!BUILD_AETHER_EXE.bat'), false);
+  assert.equal(gitignore.includes('!.github'), false);
+
+  const exportPs1Path = path.join(rootDir, 'scripts', 'export_minimal.ps1');
+  if (fs.existsSync(exportPs1Path)) {
+    const ps1 = fs.readFileSync(exportPs1Path, 'utf8');
+    assert.ok(ps1.includes('Set-StrictMode -Version Latest'));
+    assert.ok(ps1.includes('@($scanTargets).Count'));
+    assert.ok(ps1.includes('@($hits).Count'));
+  }
 });
 
