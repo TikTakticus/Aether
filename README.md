@@ -1,6 +1,6 @@
 # AETHER — Dein lokaler Browser-Aufräumer & Datenschutz-Helfer
 
-## 1. Was macht das Programm eigentlich?
+## 1. Was macht dieses Programm eigentlich?
 
 Viele Websites laden im Hintergrund Dutzende Werbe-Skripte, Tracker (kleine Aufpasser, die dein Surfverhalten mitzählen) und nervige Cookie-Banner, die deinen Browser ausbremsen oder sogar das Scrollen blockieren.
 
@@ -67,7 +67,7 @@ Alle deine Einstellungen und der Verlauf werden automatisch im Browser gespeiche
 
 ---
 
-## 3. Was du vorher brauchst & Schnellstart
+## 3. Download, Voraussetzungen & Schnellstart (Schritt 1, 2, 3)
 
 ### Was du brauchst
 - **Betriebssystem:** Windows, macOS oder Linux
@@ -104,7 +104,7 @@ npm run verify:privacy   # Prüft, dass keine E-Mails, lokalen Benutzerpfade, Sc
 
 ---
 
-## 4. Alltags-Tipps & „Wenn mal was klemmt“
+## 4. Tipps & „Wenn mal was klemmt“
 
 - **Eine Webseite reagiert plötzlich komisch?**
   Drücke sofort **`Alt + Shift + R`** (oder klicke links unten auf **Not-Aus (Panic)**). Alle Regeln werden in Sekundenbruchteilen pausiert. Sobald wieder alles normal läuft, kannst du die Seite in die **Whitelist** aufnehmen und per erneutem **`Alt + Shift + R`** alle übrigen Regeln verlustfrei wieder einschalten.
@@ -119,8 +119,10 @@ npm run verify:privacy   # Prüft, dass keine E-Mails, lokalen Benutzerpfade, Sc
 
 ---
 
-## 5. Lizenz & Hinweis
+## 5. Lizenz, Copyright & rechtlicher Hinweis
 
-- **Lizenz:** Veröffentlicht unter der **MIT-Lizenz** (`Copyright (c) 2026 AETHER — Scientific Browser Hygiene Engine Contributors`). Details siehe [`LICENSE`](./LICENSE).
-- **Datenschutz & Drittanbieter-Lizenzen:** Siehe [`PRIVACY.md`](./PRIVACY.md) und [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
-- **Wichtiger Hinweis:** AETHER ist ein technisches Werkzeug für Browser-Hygiene und Datenschutz-Analysen – es ersetzt ausdrücklich **keine Rechtsberatung**.
+- **Copyright:** `Copyright © 2026 Tiktakticus`
+- **Lizenz:** Veröffentlicht unter der **MIT-Lizenz** – den vollständigen Lizenztext findest du in [`LICENSE`](./LICENSE).
+- **Kurz erklärt:** Du darfst dieses Programm kostenlos nutzen, kopieren und anpassen – solange der Copyright-Hinweis (`Tiktakticus`) erhalten bleibt.
+- **Haftung & Drittanbieter:** Nutzung auf eigene Gefahr, ohne Gewährleistung. Falls externe Dienste, Datenquellen, Bibliotheken oder Marken Dritter genutzt werden, liegen deren Rechte bei den jeweiligen Eigentümern; es besteht keine offizielle Verbindung zu diesen Anbietern.
+- **Weitere Projekthinweise:** AETHER ist ein technisches Werkzeug für Browser-Hygiene und Datenschutz-Analysen und ersetzt ausdrücklich **keine Rechtsberatung**. Infos zu Datenschutz und genutzten Open-Source-Bibliotheken findest du in [`PRIVACY.md`](./PRIVACY.md) und [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
